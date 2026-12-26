@@ -7,6 +7,7 @@ import {
   updateFoodAction,
 } from "@/app/actions/food";
 import { useRouter } from "next/navigation";
+import { generateSlug, nameError } from "@/lib/slug";
 import { Ingredient } from "@/types/ingredient";
 import type { ExtractedRecipe } from "@/types/extractedRecipe";
 import RecipeImageImport from "./RecipeImageImport";
@@ -162,17 +163,6 @@ export default function FoodForm({ food }: Props) {
   };
 
   // ---------------------------
-  // SLUG
-  // ---------------------------
-  const generateSlug = (text: string) =>
-    text
-      .toLowerCase()
-      .trim()
-      .replace(/['"]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-
-  // ---------------------------
   // CANCEL
   // ---------------------------
   const handleCancel = () => {
@@ -185,8 +175,14 @@ export default function FoodForm({ food }: Props) {
   const handleSubmit = async () => {
     setError("");
 
+    const invalidName = nameError(name);
+    if (invalidName) {
+      setError(invalidName);
+      return;
+    }
+
     const payload: Food = {
-      name,
+      name: name.trim(),
       slug: generateSlug(name),
       description,
       image,

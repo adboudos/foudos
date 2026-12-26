@@ -8,6 +8,7 @@ import {
   updateDrinkAction,
 } from "@/app/actions/drinks";
 import { useRouter } from "next/navigation";
+import { generateSlug, nameError } from "@/lib/slug";
 import { Ingredient } from "@/types/ingredient";
 
 type Props = {
@@ -146,17 +147,6 @@ export default function DrinkForm({ drink }: Props) {
   };
 
   // ---------------------------
-  // SLUG
-  // ---------------------------
-  const generateSlug = (text: string) =>
-    text
-      .toLowerCase()
-      .trim()
-      .replace(/['"]/g, "")
-      .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-
-  // ---------------------------
   // CANCEL
   // ---------------------------
   const handleCancel = () => {
@@ -169,8 +159,14 @@ export default function DrinkForm({ drink }: Props) {
   const handleSubmit = async () => {
     setError("");
 
+    const invalidName = nameError(name);
+    if (invalidName) {
+      setError(invalidName);
+      return;
+    }
+
     const payload: Drink = {
-      name,
+      name: name.trim(),
       slug: generateSlug(name),
       description,
       image,
